@@ -368,6 +368,79 @@ app.post("/students/join", async (req, res) => {
     });
   }
 });
+
+// ساخت توکن اتصال دانش‌آموز به کلاس زنده
+app.post("/students/token", async (req, res) => {
+  try {
+    if (!LIVEKIT_API_KEY || !LIVEKIT_API_SECRET || !LIVEKIT_URL) {
+      return res.status(500).json({
+        error: "تنظیمات LiveKit کامل نیست"
+      });
+    }
+
+    const { studentId, classCode } = req.body;
+
+    if (!studentId || !classCode) {
+      return res.status(400).json({
+        error: "اطلاعات ورود کامل نیست"
+      });
+    }
+
+    const { data: classroom, error: classError } = await db
+      .from("classes")
+      .select("id, class_code")
+      .eq("class_code", classCode.trim().toUpperCase())
+      .single();
+
+    if (classError || !classroom) {
+      return res.status(404).json({
+        error: "کلاس پیدا نشد"
+      });
+    }
+
+    const { data: student, error: studentError } = await db
+      .from("students")
+      .select("id, full_name, class_id")
+      .eq("id", studentId)
+      .eq("class_id", classroom.id)
+      .single();
+
+    if (studentError || !student) {
+      return res.status(403).json({
+        error: "دانش‌آموز این کلاس نیست"
+      });
+    }
+
+    const token = new AccessToken(
+      LIVEKIT_API_KEY,
+      LIVEKIT_API_SECRET,
+      {
+        identity: "student_" + student.id,
+        name: student.full_name,
+        ttl: "2h"
+      }
+    );
+
+    token.addGrant({
+      roomJoin: true,
+      room: classroom.class_code,
+      canPublish: false,
+      canSubscribe: true
+    });
+
+    res.json({
+      token: await token.toJwt(),
+      serverUrl: LIVEKIT_URL
+    });
+
+  } catch (error) {
+    console.error("Student token failed:", error.message);
+    res.status(500).json({
+      error: "ساخت توکن دانش‌آموز انجام نشد"
+    });
+  }
+});
+
 // دریافت توکن LiveKit برای معلمِ همان کلاس
 app.post("/token", requireUser, async (req, res) => {
   try {
