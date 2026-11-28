@@ -257,6 +257,60 @@ app.post("/admin/teachers", requireUser, requireAdmin, async (req, res) => {
   }
 });
 
+// مشاهده فهرست دانش‌آموزان کلاس توسط معلم
+app.get("/classes/:classCode/students", requireUser, async (req, res) => {
+  try {
+    if (req.profile.role !== "teacher") {
+      return res.status(403).json({
+        error: "فقط معلم مجاز است"
+      });
+    }
+
+    const { data: teacher, error: teacherError } = await db
+      .from("teachers")
+      .select("id")
+      .eq("auth_user_id", req.user.id)
+      .single();
+
+    if (teacherError || !teacher) {
+      return res.status(403).json({
+        error: "حساب معلم پیدا نشد"
+      });
+    }
+
+    const { data: classroom, error: classError } = await db
+      .from("classes")
+      .select("id, class_name, class_code")
+      .eq("class_code", req.params.classCode.toUpperCase())
+      .eq("teacher_id", teacher.id)
+      .single();
+
+    if (classError || !classroom) {
+      return res.status(404).json({
+        error: "کلاس پیدا نشد"
+      });
+    }
+
+    const { data: students, error: studentsError } = await db
+      .from("students")
+      .select("id, full_name, created_at")
+      .eq("class_id", classroom.id)
+      .order("created_at", { ascending: true });
+
+    if (studentsError) throw studentsError;
+
+    res.json({
+      class: classroom,
+      students: students || []
+    });
+
+  } catch (error) {
+    console.error("Student list failed:", error.message);
+    res.status(500).json({
+      error: "دریافت فهرست دانش‌آموزان انجام نشد"
+    });
+  }
+});
 // ساخت کلاس توسط معلم
 app.post("/classes", requireUser, async (req, res) => {
   try {
