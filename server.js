@@ -6,16 +6,20 @@ const app = express();
 app.use(express.json());
 
 app.get("/", (req, res) => {
-  res.send("سرور کلاس آنلاین مدرسه فعال است");
+  res.send("کلاس آنلاین مدرسه فعال است");
+});
+
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
 });
 
 app.post("/token", async (req, res) => {
   try {
-    const { roomName, participantName } = req.body;
+    const { roomName, username } = req.body;
 
-    if (!roomName || !participantName) {
+    if (!roomName || !username) {
       return res.status(400).json({
-        error: "نام کلاس و نام دانش‌آموز الزامی است"
+        error: "نام کلاس و نام کاربر لازم است"
       });
     }
 
@@ -24,12 +28,12 @@ app.post("/token", async (req, res) => {
 
     if (!apiKey || !apiSecret) {
       return res.status(500).json({
-        error: "تنظیمات LiveKit انجام نشده است"
+        error: "تنظیمات سرور کامل نیست"
       });
     }
 
     const token = new AccessToken(apiKey, apiSecret, {
-      identity: participantName,
+      identity: username,
       ttl: "2h"
     });
 
@@ -40,16 +44,16 @@ app.post("/token", async (req, res) => {
       canSubscribe: true
     });
 
-    const jwt = await token.toJwt();
-
-    res.json({ token: jwt });
+    res.json({
+      token: await token.toJwt()
+    });
   } catch (error) {
-    console.error(error);
     res.status(500).json({ error: "خطا در ساخت توکن" });
   }
 });
 
 const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
-  console.log("School server running on port " + PORT);
+  console.log("Online class server running on " + PORT);
 });
