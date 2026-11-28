@@ -2,8 +2,7 @@
 const express = require("express");
 const crypto = require("crypto");
 const { createClient } = require("@supabase/supabase-js");
-const { AccessToken } = require("livekit-server-sdk");
-
+const { AccessToken, RoomServiceClient, TrackSource } = require("livekit-server-sdk");
 const app = express();
 app.use(express.json({ limit: "20kb" }));
 app.use(express.static("public"));
@@ -413,7 +412,9 @@ app.post("/classes/:classCode/attendance", requireUser, async (req, res) => {
   }
 });
 
-// کنترل اجازه میکروفون و دوربین دانش‌آموز توسط معلم
+
+    
+// کنترل واقعی اجازه میکروفون و دوربین در LiveKit
 app.post("/classes/:classCode/students/:studentId/permissions", requireUser, async (req, res) => {
   try {
     if (req.profile.role !== "teacher") {
@@ -421,6 +422,113 @@ app.post("/classes/:classCode/students/:studentId/permissions", requireUser, asy
         error: "فقط معلم مجاز است"
       });
     }
+
+    const { microphone, camera } = req.body;
+
+    if (
+      typeof microphone !== "boolean" ||
+      typeof camera !== "boolean"
+    ) {
+      return res.status(400).json({
+        error: "وضعیت میکروفون و دوربین نامعتبر است"
+      });
+    }
+
+    if (!LIVEKIT_URL || !LIVEKIT_API_KEY || !LIVEKIT_API_SECRET) {
+      return res.status(500).json({
+        error: "تنظیمات LiveKit کامل نیست"
+      });
+    }
+
+    const { data: teacher, error: teacherError } = await db
+      .from("teachers")
+      .select("id")
+      .eq("auth_user_id", req.user.id)
+      .single();
+
+    if (teacherError || !teacher) {
+      return res.status(403).json({
+        error: "حساب معلم پیدا نشد"
+      });
+    }
+
+    const { data: classroom, error: classError } = await db
+      .from("classes")
+      .select("id, class_code")
+      .eq("class_code", req.params.classCode.toUpperCase())
+      .eq("teacher_id", teacher.id)
+      .single();
+
+    if (classError || !classroom) {
+      return res.status(404).json({
+        error: "کلاس پیدا نشد"
+      });
+    }
+
+    const { data: student, error: studentError } = await db
+      .from("students")
+      .select("id")
+      .eq("id", req.params.studentId)
+      .eq("class_id", classroom.id)
+      .single();
+
+    if (studentError || !student) {
+      return res.status(404).json({
+        error: "دانش‌آموز پیدا نشد"
+      });
+    }
+
+    const roomService = new RoomServiceClient(
+      LIVEKIT_URL,
+      LIVEKIT_API_KEY,
+      LIVEKIT_API_SECRET
+    );
+
+    const identity = "student_" + student.id;
+
+    // بررسی اتصال دانش‌آموز به کلاس
+    await roomService.getParticipant(
+      classroom.class_code,
+      identity
+    );
+
+    const sources = [];
+
+    if (microphone) {
+      sources.push(TrackSource.MICROPHONE);
+    }
+
+    if (camera) {
+      sources.push(TrackSource.CAMERA);
+    }
+
+    await roomService.updateParticipant(
+      classroom.class_code,
+      identity,
+      undefined,
+      {
+        canSubscribe: true,
+        canPublish: sources.length > 0,
+        canPublishSources: sources,
+        canPublishData: false
+      }
+    );
+
+    res.json({
+      message: "مجوزهای دانش‌آموز در LiveKit تغییر کرد",
+      microphone,
+      camera
+    });
+
+  } catch (error) {
+    console.error("LiveKit permission error:", error.message);
+
+    res.status(500).json({
+      error: "اعمال مجوز در کلاس انجام نشد؛ ممکن است دانش‌آموز هنوز متصل نباشد"
+    });
+  }
+});
+
 
     const { microphone, camera } = req.body;
 
