@@ -622,23 +622,95 @@
 
   // دریافت توکن معلم
   async function teacherJoinLive() {
-    try {
-      const code = document.getElementById("teacherClassCode").value.trim();
+  if (teacherConnecting) return;
 
-      const result = await api("/token", {
-        method: "POST",
-        body: JSON.stringify({ classCode: code })
-      });
+  try {
+    teacherConnecting = true;
 
-      showStatus(
-        "teacherLiveStatus",
-        "توکن معلم دریافت شد.\nسرور LiveKit آماده پاسخ‌گویی است.\nاتصال صوت و تصویر مرورگر هنوز باید تکمیل شود."
-      );
+    const code = document.getElementById("teacherClassCode").value.trim();
 
-    } catch (error) {
-      showStatus("teacherLiveStatus", error.message, true);
+    if (!code) {
+      throw new Error("ابتدا کد کلاس را وارد کن");
     }
+
+    if (teacherRoom) {
+      await teacherRoom.disconnect();
+      teacherRoom = null;
+    }
+
+    showStatus("teacherLiveStatus", "در حال اتصال به کلاس...");
+
+    const result = await api("/token", {
+      method: "POST",
+      body: JSON.stringify({ classCode: code })
+    });
+
+    const room = new LivekitClient.Room({
+      adaptiveStream: true,
+      dynacast: true
+    });
+
+    teacherRoom = room;
+
+    room.on(LivekitClient.RoomEvent.TrackSubscribed, (track, publication, participant) => {
+      const container = document.getElementById("teacherVideoGrid");
+      let tile = document.getElementById("participant_" + participant.identity);
+
+      if (!tile) {
+        tile = document.createElement("div");
+        tile.id = "participant_" + participant.identity;
+        tile.style.cssText = "background:#263445;border-radius:12px;min-height:180px;overflow:hidden;text-align:center;color:white;";
+        container.appendChild(tile);
+      }
+
+      const element = track.attach();
+      element.style.cssText = "width:100%;height:180px;object-fit:cover;";
+
+      tile.innerHTML = "<div style='padding:6px'>" + participant.name + "</div>";
+      tile.appendChild(element);
+    });
+
+    room.on(LivekitClient.RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
+      track.detach().forEach(element => element.remove());
+      const tile = document.getElementById("participant_" + participant.identity);
+      if (tile) tile.remove();
+    });
+
+    room.on(LivekitClient.RoomEvent.ParticipantDisconnected, (participant) => {
+      const tile = document.getElementById("participant_" + participant.identity);
+      if (tile) tile.remove();
+    });
+
+    room.on(LivekitClient.RoomEvent.Disconnected, () => {
+      document.getElementById("teacherConnectionStatus").textContent = "اتصال قطع شد";
+    });
+
+    await room.connect(result.serverUrl, result.token);
+
+    await room.localParticipant.setMicrophoneEnabled(true);
+    await room.localParticipant.setCameraEnabled(true);
+
+    const localElement = document.getElementById("teacherLocalVideo");
+    localElement.innerHTML = "<div style='padding:8px'>👨‍🏫 معلم</div>";
+
+    const cameraTrack = room.localParticipant.getTrackPublication(LivekitClient.Track.Source.Camera)?.track;
+
+    if (cameraTrack) {
+      const video = cameraTrack.attach();
+      video.style.cssText = "width:100%;height:180px;object-fit:cover;";
+      localElement.appendChild(video);
+    }
+
+    document.getElementById("teacherRoomArea").style.display = "block";
+    document.getElementById("teacherConnectionStatus").textContent = "🟢 متصل به کلاس";
+    showStatus("teacherLiveStatus", "اتصال به کلاس با موفقیت برقرار شد");
+
+  } catch (error) {
+    showStatus("teacherLiveStatus", error.message || "اتصال به کلاس انجام نشد", true);
+  } finally {
+    teacherConnecting = false;
   }
+}
 
   // ثبت ورود دانش آموز
   async function studentJoin() {
