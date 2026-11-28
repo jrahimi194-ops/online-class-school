@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>کلاس آنلاین مدرسه</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#f2f5fa;
+  color:#17243b;
+}
+header{
+  background:#183b67;
+  color:white;
+  padding:22px;
+  text-align:center;
+}
+header h1{margin:0;font-size:23px}
+header p{margin:10px 0 0;color:#d9e7ff}
+main{max-width:600px;margin:auto;padding:18px}
+.card{
+  background:white;
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow:0 4px 18px #00000008;
+}
+h2{font-size:18px;margin-top:0}
+input,select{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border:1px solid #dce3ed;
+  border-radius:12px;
+  font-size:15px;
+}
+button{
+  width:100%;
+  border:0;
+  border-radius:12px;
+  padding:15px;
+  margin-top:10px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.teacher{background:#2165d5;color:white}
+.student{background:#e8f0ff;color:#2055a0}
+.note{color:#778399;font-size:13px;line-height:2}
+footer{text-align:center;padding:20px;color:#7d899b;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 کلاس آنلاین مدرسه</h1>
+  <p>سامانه آموزش مجازی هنرستان</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>ورود به کلاس</h2>
+    <input id="username" placeholder="نام و نام خانوادگی">
+    <input id="room" placeholder="کد کلاس">
+    <button class="student" onclick="joinClass()">ورود دانش‌آموز</button>
+    <p class="note">برای ورود به کلاس، نام و کد کلاس را وارد کنید.</p>
+  </section>
+
+  <section class="card">
+    <h2>پنل معلم</h2>
+    <input id="teacherName" placeholder="نام معلم">
+    <input id="teacherRoom" placeholder="نام کلاس">
+    <button class="teacher" onclick="createClass()">ایجاد کلاس جدید</button>
+  </section>
+
+  <section class="card" id="statusCard" style="display:none">
+    <h2 id="classTitle"></h2>
+    <p id="welcome"></p>
+    <p id="classStatus">آماده ورود به کلاس</p>
+  </section>
+</main>
+
+<footer>کلاس آنلاین مدرسه | نسخه آزمایشی</footer>
+
+<script>
+function joinClass(){
+  const name=document.getElementById('username').value.trim();
+  const room=document.getElementById('room').value.trim();
+  if(!name||!room){
+    alert('نام و کد کلاس را وارد کنید');
+    return;
+  }
+  showClass(room,name,'دانش‌آموز');
+}
+function createClass(){
+  const name=document.getElementById('teacherName').value.trim();
+  const room=document.getElementById('teacherRoom').value.trim();
+  if(!name||!room){
+    alert('نام معلم و کلاس را وارد کنید');
+    return;
+  }
+  showClass(room,name,'معلم');
+}
+function showClass(room,name,role){
+  document.getElementById('statusCard').style.display='block';
+  document.getElementById('classTitle').textContent='کلاس: '+room;
+  document.getElementById('welcome').textContent='خوش آمدید '+name+' ('+role+')';
+  document.getElementById('classStatus').textContent='صفحه کلاس آماده است؛ اتصال صوت و تصویر در مرحله بعد اضافه می‌شود.';
+  document.getElementById('statusCard').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
