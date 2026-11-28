@@ -708,7 +708,41 @@
       room.on(LivekitClient.RoomEvent.Disconnected, () => {
         document.getElementById("teacherConnectionStatus").textContent = "اتصال قطع شد";
       });
+room.on(
+  LivekitClient.RoomEvent.ParticipantPermissionsChanged,
+  (previousPermissions, participant) => {
+    if (participant.identity === room.localParticipant.identity) {
+      applyStudentMediaPermissions();
+    }
+  }
+);
 
+async function applyStudentMediaPermissions() {
+  if (!studentRoom) return;
+
+  const permissions = studentRoom.localParticipant.permissions || {};
+  const sources = permissions.canPublishSources || [];
+
+  const micAllowed =
+    permissions.canPublish &&
+    sources.includes("microphone");
+
+  const cameraAllowed =
+    permissions.canPublish &&
+    sources.includes("camera");
+
+  try {
+    await studentRoom.localParticipant.setMicrophoneEnabled(micAllowed);
+  } catch (error) {
+    showStatus("studentStatus", "فعال‌سازی میکروفون انجام نشد: " + error.message, true);
+  }
+
+  try {
+    await studentRoom.localParticipant.setCameraEnabled(cameraAllowed);
+  } catch (error) {
+    showStatus("studentStatus", "فعال‌سازی دوربین انجام نشد: " + error.message, true);
+  }
+}
       await room.connect(result.serverUrl, result.token);
 
       room.on(LivekitClient.RoomEvent.AudioPlaybackStatusChanged, () => {
@@ -895,8 +929,7 @@
         }
       });
 
-      await room.localParticipant.setMicrophoneEnabled(false);
-      await room.localParticipant.setCameraEnabled(false);
+      await applyStudentMediaPermissions();
 
       showStatus(
         "studentStatus",
