@@ -300,6 +300,74 @@ app.post("/classes", requireUser, async (req, res) => {
   }
 });
 
+// ورود دانش‌آموز با کد کلاس
+app.post("/students/join", async (req, res) => {
+  try {
+    const { fullName, classCode } = req.body;
+
+    if (
+      typeof fullName !== "string" ||
+      !fullName.trim() ||
+      typeof classCode !== "string" ||
+      !classCode.trim()
+    ) {
+      return res.status(400).json({
+        error: "نام دانش‌آموز و کد کلاس را وارد کنید"
+      });
+    }
+
+    const { data: classroom, error: classError } = await db
+      .from("classes")
+      .select("id, class_name, class_code")
+      .eq("class_code", classCode.trim().toUpperCase())
+      .single();
+
+    if (classError || !classroom) {
+      return res.status(404).json({
+        error: "کد کلاس معتبر نیست"
+      });
+    }
+
+    const { data: student, error: studentError } = await db
+      .from("students")
+      .insert({
+        full_name: fullName.trim(),
+        class_id: classroom.id
+      })
+      .select("id, full_name")
+      .single();
+
+    if (studentError) throw studentError;
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    const { error: attendanceError } = await db
+      .from("attendance")
+      .insert({
+        student_id: student.id,
+        class_id: classroom.id,
+        attendance_date: today,
+        present: true
+      });
+
+    if (attendanceError) {
+      await db.from("students").delete().eq("id", student.id);
+      throw attendanceError;
+    }
+
+    res.status(201).json({
+      message: "ورود شما ثبت شد",
+      student,
+      class: classroom
+    });
+
+  } catch (error) {
+    console.error("Student join failed:", error.message);
+    res.status(500).json({
+      error: "ورود دانش‌آموز انجام نشد"
+    });
+  }
+});
 // دریافت توکن LiveKit برای معلمِ همان کلاس
 app.post("/token", requireUser, async (req, res) => {
   try {
