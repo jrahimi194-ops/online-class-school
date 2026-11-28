@@ -311,6 +311,107 @@ app.get("/classes/:classCode/students", requireUser, async (req, res) => {
     });
   }
 });
+
+// ثبت حضور یا غیبت دانش‌آموز توسط معلم
+app.post("/classes/:classCode/attendance", requireUser, async (req, res) => {
+  try {
+    if (req.profile.role !== "teacher") {
+      return res.status(403).json({
+        error: "فقط معلم مجاز است"
+      });
+    }
+
+    const { studentId, present } = req.body;
+
+    if (!studentId || typeof present !== "boolean") {
+      return res.status(400).json({
+        error: "شناسه دانش‌آموز و وضعیت حضور لازم است"
+      });
+    }
+
+    const { data: teacher, error: teacherError } = await db
+      .from("teachers")
+      .select("id")
+      .eq("auth_user_id", req.user.id)
+      .single();
+
+    if (teacherError || !teacher) {
+      return res.status(403).json({
+        error: "حساب معلم پیدا نشد"
+      });
+    }
+
+    const { data: classroom, error: classError } = await db
+      .from("classes")
+      .select("id, class_code")
+      .eq("class_code", req.params.classCode.toUpperCase())
+      .eq("teacher_id", teacher.id)
+      .single();
+
+    if (classError || !classroom) {
+      return res.status(404).json({
+        error: "کلاس پیدا نشد"
+      });
+    }
+
+    const { data: student, error: studentError } = await db
+      .from("students")
+      .select("id")
+      .eq("id", studentId)
+      .eq("class_id", classroom.id)
+      .single();
+
+    if (studentError || !student) {
+      return res.status(404).json({
+        error: "دانش‌آموز در این کلاس پیدا نشد"
+      });
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    const { data: existing, error: existingError } = await db
+      .from("attendance")
+      .select("id")
+      .eq("student_id", studentId)
+      .eq("class_id", classroom.id)
+      .eq("attendance_date", today)
+      .maybeSingle();
+
+    if (existingError) throw existingError;
+
+    let result;
+
+    if (existing) {
+      result = await db
+        .from("attendance")
+        .update({ present })
+        .eq("id", existing.id);
+    } else {
+      result = await db
+        .from("attendance")
+        .insert({
+          student_id: studentId,
+          class_id: classroom.id,
+          attendance_date: today,
+          present
+        });
+    }
+
+    if (result.error) throw result.error;
+
+    res.json({
+      message: present
+        ? "حضور دانش‌آموز ثبت شد"
+        : "غیبت دانش‌آموز ثبت شد"
+    });
+
+  } catch (error) {
+    console.error("Attendance update failed:", error.message);
+    res.status(500).json({
+      error: "ثبت وضعیت حضور و غیاب انجام نشد"
+    });
+  }
+});
 // ساخت کلاس توسط معلم
 app.post("/classes", requireUser, async (req, res) => {
   try {
