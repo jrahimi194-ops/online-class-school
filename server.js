@@ -412,6 +412,79 @@ app.post("/classes/:classCode/attendance", requireUser, async (req, res) => {
     });
   }
 });
+
+// کنترل اجازه میکروفون و دوربین دانش‌آموز توسط معلم
+app.post("/classes/:classCode/students/:studentId/permissions", requireUser, async (req, res) => {
+  try {
+    if (req.profile.role !== "teacher") {
+      return res.status(403).json({
+        error: "فقط معلم مجاز است"
+      });
+    }
+
+    const { microphone, camera } = req.body;
+
+    if (
+      typeof microphone !== "boolean" ||
+      typeof camera !== "boolean"
+    ) {
+      return res.status(400).json({
+        error: "وضعیت میکروفون و دوربین باید مشخص باشد"
+      });
+    }
+
+    const { data: teacher, error: teacherError } = await db
+      .from("teachers")
+      .select("id")
+      .eq("auth_user_id", req.user.id)
+      .single();
+
+    if (teacherError || !teacher) {
+      return res.status(403).json({
+        error: "حساب معلم پیدا نشد"
+      });
+    }
+
+    const { data: classroom, error: classError } = await db
+      .from("classes")
+      .select("id, class_code")
+      .eq("class_code", req.params.classCode.toUpperCase())
+      .eq("teacher_id", teacher.id)
+      .single();
+
+    if (classError || !classroom) {
+      return res.status(404).json({
+        error: "کلاس پیدا نشد"
+      });
+    }
+
+    const { data: student, error: studentError } = await db
+      .from("students")
+      .select("id")
+      .eq("id", req.params.studentId)
+      .eq("class_id", classroom.id)
+      .single();
+
+    if (studentError || !student) {
+      return res.status(404).json({
+        error: "دانش‌آموز پیدا نشد"
+      });
+    }
+
+    res.json({
+      message: "درخواست مجوز ثبت شد",
+      microphone,
+      camera,
+      note: "اعمال واقعی مجوزهای LiveKit در مرحله اتصال کلاس انجام می‌شود."
+    });
+
+  } catch (error) {
+    console.error("Permission update failed:", error.message);
+    res.status(500).json({
+      error: "تغییر مجوز انجام نشد"
+    });
+  }
+});
 // ساخت کلاس توسط معلم
 app.post("/classes", requireUser, async (req, res) => {
   try {
