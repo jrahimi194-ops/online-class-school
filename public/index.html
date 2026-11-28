@@ -122,6 +122,35 @@ function showClass(room,name,role){
   document.getElementById('classStatus').textContent='صفحه کلاس آماده است؛ اتصال صوت و تصویر در مرحله بعد اضافه می‌شود.';
   document.getElementById('statusCard').scrollIntoView({behavior:'smooth'});
 }
+  
+async function setupAdmin() {
+  const message = document.getElementById("adminMessage");
+  const fullName = document.getElementById("adminFullName").value.trim();
+  const username = document.getElementById("adminUsername").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const setupKey = document.getElementById("setupKey").value;
+
+  if (!fullName || !username || password.length < 12 || !setupKey) {
+    message.textContent = "همه اطلاعات را کامل کنید. رمز باید حداقل ۱۲ کاراکتر باشد.";
+    return;
+  }
+
+  message.textContent = "در حال ساخت حساب مدیر...";
+
+  try {
+    const response = await fetch("/setup/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullName, username, password, setupKey })
+    });
+
+    const result = await response.json();
+    message.textContent = result.message || result.error;
+  } catch (error) {
+    message.textContent = "ارتباط با سرور برقرار نشد.";
+  }
+}
+
 </script>
 </body>
 </html>
