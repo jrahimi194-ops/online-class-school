@@ -348,6 +348,8 @@
 </footer>
 
 <script>
+  let teacherRoom = null;
+  let teacherConnecting = false;
   let accessToken = localStorage.getItem("school_token") || "";
   let currentUser = null;
   let joinedStudent = null;
