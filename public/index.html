@@ -2,155 +2,691 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>کلاس آنلاین مدرسه</title>
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Tahoma,Arial,sans-serif;
-  background:#f2f5fa;
-  color:#17243b;
-}
-header{
-  background:#183b67;
-  color:white;
-  padding:22px;
-  text-align:center;
-}
-header h1{margin:0;font-size:23px}
-header p{margin:10px 0 0;color:#d9e7ff}
- main{max-width:600px;margin:auto;padding:18px}
-.card{
-  background:white;
-  border-radius:18px;
-  padding:20px;
-  margin-bottom:16px;
-  box-shadow:0 4px 18px #00000008;
-}
-h2{font-size:18px;margin-top:0}
-input,select{
-  width:100%;
-  padding:14px;
-  margin:8px 0;
-  border:1px solid #dce3ed;
-  border-radius:12px;
-  font-size:15px;
-}
-button{
-  width:100%;
-  border:0;
-  border-radius:12px;
-  padding:15px;
-  margin-top:10px;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer;
-}
-.teacher{background:#2165d5;color:white}
-.student{background:#e8f0ff;color:#2055a0}
-.note{color:#778399;font-size:13px;line-height:2}
-footer{text-align:center;padding:20px;color:#7d899b;font-size:12px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>کلاس آنلاین مدرسه</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    header {
+      background: linear-gradient(135deg, #164e63, #0f766e);
+      color: white;
+      text-align: center;
+      padding: 25px 15px;
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 24px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 13px;
+      opacity: .9;
+    }
+
+    main {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 18px;
+      box-shadow: 0 3px 12px #00000008;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-top: 0;
+      color: #0f766e;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      border-radius: 11px;
+      font-size: 14px;
+    }
+
+    input, select {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #0f766e;
+    }
+
+    button {
+      border: none;
+      background: #0f766e;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:active {
+      opacity: .8;
+    }
+
+    button.secondary {
+      background: #475569;
+    }
+
+    button.danger {
+      background: #dc2626;
+    }
+
+    button.light {
+      background: #e0f2f1;
+      color: #115e59;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .status {
+      background: #f0fdfa;
+      color: #115e59;
+      border: 1px solid #99f6e4;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .student {
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    .student-name {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .actions button {
+      flex: 1;
+      font-size: 12px;
+      padding: 11px 5px;
+    }
+
+    .class-code {
+      font-size: 27px;
+      letter-spacing: 3px;
+      font-weight: bold;
+      text-align: center;
+      color: #0f766e;
+      padding: 15px;
+      background: #f0fdfa;
+      border-radius: 12px;
+      direction: ltr;
+    }
+
+    .muted {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    #userInfo {
+      line-height: 2;
+      font-size: 14px;
+    }
+  </style>
 </head>
+
 <body>
+
 <header>
   <h1>🎓 کلاس آنلاین مدرسه</h1>
-  <p>سامانه آموزش مجازی هنرستان</p>
+  <p>سامانه آموزش مجازی و مدیریت کلاس</p>
 </header>
 
 <main>
+
+  <!-- ورود -->
+  <section class="card" id="loginSection">
+    <h2>🔐 ورود مدیر یا معلم</h2>
+
+    <input id="loginUsername"
+      placeholder="نام کاربری"
+      autocomplete="username">
+
+    <input id="loginPassword"
+      type="password"
+      placeholder="رمز عبور"
+      autocomplete="current-password">
+
+    <button onclick="login()">ورود به حساب</button>
+
+    <div id="loginStatus"></div>
+  </section>
+
+  <!-- ورود اولیه مدیر -->
+  <section class="card" id="setupSection">
+    <h2>🛠 راه‌اندازی مدیر مدرسه</h2>
+
+    <p class="muted">
+      این قسمت فقط برای ساخت اولین حساب مدیر است.
+    </p>
+
+    <input id="setupKey"
+      type="password"
+      placeholder="کلید راه‌اندازی">
+
+    <input id="adminName"
+      placeholder="نام کامل مدیر">
+
+    <input id="adminUsername"
+      placeholder="نام کاربری مدیر">
+
+    <input id="adminPassword"
+      type="password"
+      placeholder="رمز عبور حداقل ۱۲ حرف">
+
+    <button onclick="setupAdmin()">ساخت حساب مدیر</button>
+
+    <div id="setupStatus"></div>
+  </section>
+
+  <!-- پنل کاربر -->
+  <section class="card hidden" id="dashboard">
+    <h2>👤 حساب کاربری</h2>
+
+    <div id="userInfo"></div>
+
+    <button class="danger" onclick="logout()">خروج از حساب</button>
+  </section>
+
+  <!-- پنل مدیر -->
+  <section class="card hidden" id="adminPanel">
+    <h2>👨‍💼 مدیریت مدرسه</h2>
+
+    <h3>ساخت حساب معلم</h3>
+
+    <input id="teacherName"
+      placeholder="نام کامل معلم">
+
+    <input id="teacherUsername"
+      placeholder="نام کاربری معلم">
+
+    <input id="teacherPassword"
+      type="password"
+      placeholder="رمز معلم (حداقل ۱۲ حرف)">
+
+    <button onclick="createTeacher()">ساخت حساب معلم</button>
+
+    <div id="teacherStatus"></div>
+  </section>
+
+  <!-- پنل معلم -->
+  <section class="card hidden" id="teacherPanel">
+    <h2>👩‍🏫 پنل معلم</h2>
+
+    <input id="className"
+      placeholder="نام کلاس (مثلاً ریاضی دهم)">
+
+    <button onclick="createClass()">ساخت کلاس جدید</button>
+
+    <div id="classStatus"></div>
+
+    <hr>
+
+    <h3>ورود به کلاس ساخته شده</h3>
+
+    <input id="teacherClassCode"
+      placeholder="کد کلاس"
+      dir="ltr">
+
+    <button onclick="loadStudents()">نمایش دانش‌آموزان</button>
+
+    <button onclick="teacherJoinLive()" class="secondary">
+      دریافت مجوز ورود معلم به کلاس زنده
+    </button>
+
+    <div id="teacherLiveStatus"></div>
+
+    <div id="studentsList"></div>
+  </section>
+
+  <!-- پنل دانش آموز -->
   <section class="card">
-    <h2>ورود به کلاس</h2>
-    <input id="username" placeholder="نام و نام خانوادگی">
-    <input id="room" placeholder="کد کلاس">
-    <button class="student" onclick="joinClass()">ورود دانش‌آموز</button>
-    <p class="note">برای ورود به کلاس، نام و کد کلاس را وارد کنید.</p>
-  </section>
+    <h2>🧑‍🎓 ورود دانش‌آموز به کلاس</h2>
 
-  <section class="card">
-    <h2>پنل معلم</h2>
-    <input id="teacherName" placeholder="نام معلم">
-    <input id="teacherRoom" placeholder="نام کلاس">
-    <button class="teacher" onclick="createClass()">ایجاد کلاس جدید</button>
-  </section>
+    <input id="studentName"
+      placeholder="نام و نام خانوادگی دانش‌آموز">
 
-  <section class="card" id="statusCard" style="display:none">
-    <h2 id="classTitle"></h2>
-    <p id="welcome"></p>
-    <p id="classStatus">آماده ورود به کلاس</p>
-  </section>
+    <input id="studentClassCode"
+      placeholder="کد کلاس"
+      dir="ltr">
 
-<section class="card">
-  <h2>🔐 ساخت حساب مدیر مدرسه</h2>
-  <input id="adminFullName" value="جواد رحیمی" placeholder="نام مدیر">
-  <input id="adminUsername" value="javad_rahimi" placeholder="نام کاربری">
-  <input id="adminPassword" type="password" placeholder="رمز عبور حداقل ۱۲ کاراکتر">
-  <input id="setupKey" type="password" placeholder="کلید راه‌اندازی">
-  <button class="teacher" onclick="setupAdmin()">ساخت حساب مدیر</button>
-  <p id="adminMessage" class="note"></p>
-</section>
+    <button onclick="studentJoin()">ثبت ورود به کلاس</button>
+
+    <button class="secondary" onclick="studentGetToken()">
+      دریافت مجوز اتصال به کلاس زنده
+    </button>
+
+    <div id="studentStatus"></div>
+  </section>
 
 </main>
 
-<footer>کلاس آنلاین مدرسه | نسخه آزمایشی</footer>
+<footer>
+  کلاس آنلاین مدرسه · سامانه آموزشی
+</footer>
 
 <script>
-function joinClass(){
-  const name=document.getElementById('username').value.trim();
-  const room=document.getElementById('room').value.trim();
-  if(!name||!room){
-    alert('نام و کد کلاس را وارد کنید');
-    return;
-  }
-  showClass(room,name,'دانش‌آموز');
-}
-function createClass(){
-  const name=document.getElementById('teacherName').value.trim();
-  const room=document.getElementById('teacherRoom').value.trim();
-  if(!name||!room){
-    alert('نام معلم و کلاس را وارد کنید');
-    return;
-  }
-  showClass(room,name,'معلم');
-}
-function showClass(room,name,role){
-  document.getElementById('statusCard').style.display='block';
-  document.getElementById('classTitle').textContent='کلاس: '+room;
-  document.getElementById('welcome').textContent='خوش آمدید '+name+' ('+role+')';
-  document.getElementById('classStatus').textContent='صفحه کلاس آماده است؛ اتصال صوت و تصویر در مرحله بعد اضافه می‌شود.';
-  document.getElementById('statusCard').scrollIntoView({behavior:'smooth'});
-}
-  
-async function setupAdmin() {
-  const message = document.getElementById("adminMessage");
-  const fullName = document.getElementById("adminFullName").value.trim();
-  const username = document.getElementById("adminUsername").value.trim();
-  const password = document.getElementById("adminPassword").value;
-  const setupKey = document.getElementById("setupKey").value;
+  let accessToken = localStorage.getItem("school_token") || "";
+  let currentUser = null;
+  let joinedStudent = null;
 
-  if (!fullName || !username || password.length < 12 || !setupKey) {
-    message.textContent = "همه اطلاعات را کامل کنید. رمز باید حداقل ۱۲ کاراکتر باشد.";
-    return;
+  function showStatus(id, message, error = false) {
+    const el = document.getElementById(id);
+    el.innerHTML = "";
+    el.className = "status";
+    el.style.background = error ? "#fef2f2" : "#f0fdfa";
+    el.style.color = error ? "#991b1b" : "#115e59";
+    el.textContent = message;
   }
 
-  message.textContent = "در حال ساخت حساب مدیر...";
+  async function api(url, options = {}) {
+    const headers = {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    };
 
-  try {
-    const response = await fetch("/setup/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fullName, username, password, setupKey })
+    if (accessToken) {
+      headers.Authorization = "Bearer " + accessToken;
+    }
+
+    const response = await fetch(url, {
+      ...options,
+      headers
     });
 
-    const result = await response.json();
-    message.textContent = result.message || result.error;
-  } catch (error) {
-    message.textContent = "ارتباط با سرور برقرار نشد.";
-  }
-}
+    const data = await response.json().catch(() => ({}));
 
+    if (!response.ok) {
+      throw new Error(data.error || "خطا در انجام درخواست");
+    }
+
+    return data;
+  }
+
+  function hideAllPanels() {
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("setupSection").classList.add("hidden");
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("adminPanel").classList.add("hidden");
+    document.getElementById("teacherPanel").classList.add("hidden");
+  }
+
+  function showUser(user) {
+    currentUser = user;
+    hideAllPanels();
+
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    document.getElementById("userInfo").textContent =
+      "نام: " + user.full_name +
+      " | نام کاربری: " + user.username +
+      " | نقش: " + (user.role === "admin" ? "مدیر" : "معلم");
+
+    if (user.role === "admin") {
+      document.getElementById("adminPanel").classList.remove("hidden");
+    }
+
+    if (user.role === "teacher") {
+      document.getElementById("teacherPanel").classList.remove("hidden");
+    }
+  }
+
+  // ورود
+  async function login() {
+    try {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      const result = await api("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ username, password })
+      });
+
+      accessToken = result.access_token;
+      localStorage.setItem("school_token", accessToken);
+
+      showUser(result.user);
+
+      showStatus("loginStatus", "ورود موفق بود");
+
+    } catch (error) {
+      showStatus("loginStatus", error.message, true);
+    }
+  }
+
+  // ساخت مدیر
+  async function setupAdmin() {
+    try {
+      const body = {
+        setupKey: document.getElementById("setupKey").value,
+        fullName: document.getElementById("adminName").value.trim(),
+        username: document.getElementById("adminUsername").value.trim(),
+        password: document.getElementById("adminPassword").value
+      };
+
+      const result = await api("/setup/admin", {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+
+      showStatus("setupStatus", result.message);
+
+    } catch (error) {
+      showStatus("setupStatus", error.message, true);
+    }
+  }
+
+  // ساخت معلم
+  async function createTeacher() {
+    try {
+      const body = {
+        fullName: document.getElementById("teacherName").value.trim(),
+        username: document.getElementById("teacherUsername").value.trim(),
+        password: document.getElementById("teacherPassword").value
+      };
+
+      const result = await api("/admin/teachers", {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+
+      showStatus("teacherStatus", result.message);
+
+    } catch (error) {
+      showStatus("teacherStatus", error.message, true);
+    }
+  }
+
+  // ساخت کلاس
+  async function createClass() {
+    try {
+      const className = document.getElementById("className").value.trim();
+
+      const result = await api("/classes", {
+        method: "POST",
+        body: JSON.stringify({ className })
+      });
+
+      document.getElementById("teacherClassCode").value =
+        result.class.class_code;
+
+      showStatus(
+        "classStatus",
+        "کلاس ساخته شد.\nنام کلاس: " +
+        result.class.class_name +
+        "\nکد ورود دانش‌آموزان: " +
+        result.class.class_code
+      );
+
+    } catch (error) {
+      showStatus("classStatus", error.message, true);
+    }
+  }
+
+  // نمایش دانش‌آموزان
+  async function loadStudents() {
+    try {
+      const code = document.getElementById("teacherClassCode").value.trim();
+
+      if (!code) {
+        throw new Error("کد کلاس را وارد کنید");
+      }
+
+      const result = await api(
+        "/classes/" + encodeURIComponent(code) + "/students"
+      );
+
+      const container = document.getElementById("studentsList");
+      container.innerHTML = "";
+
+      if (!result.students.length) {
+        container.textContent = "هنوز دانش‌آموزی وارد این کلاس نشده است.";
+        return;
+      }
+
+      result.students.forEach(student => {
+        const box = document.createElement("div");
+        box.className = "student";
+
+        const name = document.createElement("div");
+        name.className = "student-name";
+        name.textContent = "👤 " + student.full_name;
+
+        box.appendChild(name);
+
+        const mic = document.createElement("button");
+        mic.className = "light";
+        mic.textContent = "🎤 اجازه میکروفون";
+        mic.onclick = () => setPermission(code, student.id, true, false);
+
+        const camera = document.createElement("button");
+        camera.className = "light";
+        camera.textContent = "📷 اجازه دوربین";
+        camera.onclick = () => setPermission(code, student.id, false, true);
+
+        const both = document.createElement("button");
+        both.textContent = "🎤📷 اجازه هر دو";
+        both.onclick = () => setPermission(code, student.id, true, true);
+
+        const off = document.createElement("button");
+        off.className = "danger";
+        off.textContent = "🔒 قطع هر دو";
+        off.onclick = () => setPermission(code, student.id, false, false);
+
+        const attendance = document.createElement("button");
+        attendance.className = "secondary";
+        attendance.textContent = "✔ ثبت حضور";
+        attendance.onclick = () => markAttendance(code, student.id, true);
+
+        const absent = document.createElement("button");
+        absent.className = "secondary";
+        absent.textContent = "✖ ثبت غیبت";
+        absent.onclick = () => markAttendance(code, student.id, false);
+
+        box.appendChild(mic);
+        box.appendChild(camera);
+        box.appendChild(both);
+        box.appendChild(off);
+        box.appendChild(attendance);
+        box.appendChild(absent);
+
+        container.appendChild(box);
+      });
+
+    } catch (error) {
+      showStatus("studentsList", error.message, true);
+    }
+  }
+
+  // اجازه میکروفون و دوربین
+  async function setPermission(code, studentId, microphone, camera) {
+    try {
+      const result = await api(
+        "/classes/" + encodeURIComponent(code) +
+        "/students/" + encodeURIComponent(studentId) +
+        "/permissions",
+        {
+          method: "POST",
+          body: JSON.stringify({ microphone, camera })
+        }
+      );
+
+      alert(result.message);
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  // حضور و غیاب
+  async function markAttendance(code, studentId, present) {
+    try {
+      const result = await api(
+        "/classes/" + encodeURIComponent(code) + "/attendance",
+        {
+          method: "POST",
+          body: JSON.stringify({ studentId, present })
+        }
+      );
+
+      alert(result.message);
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  // دریافت توکن معلم
+  async function teacherJoinLive() {
+    try {
+      const code = document.getElementById("teacherClassCode").value.trim();
+
+      const result = await api("/token", {
+        method: "POST",
+        body: JSON.stringify({ classCode: code })
+      });
+
+      showStatus(
+        "teacherLiveStatus",
+        "توکن معلم دریافت شد.\nسرور LiveKit آماده پاسخ‌گویی است.\nاتصال صوت و تصویر مرورگر هنوز باید تکمیل شود."
+      );
+
+    } catch (error) {
+      showStatus("teacherLiveStatus", error.message, true);
+    }
+  }
+
+  // ثبت ورود دانش آموز
+  async function studentJoin() {
+    try {
+      const fullName = document.getElementById("studentName").value.trim();
+      const classCode = document.getElementById("studentClassCode").value.trim();
+
+      const result = await api("/students/join", {
+        method: "POST",
+        body: JSON.stringify({ fullName, classCode })
+      });
+
+      joinedStudent = {
+        id: result.student.id,
+        classCode: result.class.class_code,
+        fullName: result.student.full_name
+      };
+
+      showStatus(
+        "studentStatus",
+        "ورود ثبت شد.\nنام: " +
+        result.student.full_name +
+        "\nکلاس: " +
+        result.class.class_name +
+        "\nحالا می‌توانید درخواست اتصال به کلاس زنده را بزنید."
+      );
+
+    } catch (error) {
+      showStatus("studentStatus", error.message, true);
+    }
+  }
+
+  // دریافت توکن دانش آموز
+  async function studentGetToken() {
+    try {
+      if (!joinedStudent) {
+        throw new Error("ابتدا ورود دانش‌آموز را ثبت کنید");
+      }
+
+      const result = await api("/students/token", {
+        method: "POST",
+        body: JSON.stringify({
+          studentId: joinedStudent.id,
+          classCode: joinedStudent.classCode
+        })
+      });
+
+      showStatus(
+        "studentStatus",
+        "توکن اتصال دانش‌آموز صادر شد.\n" +
+        "آدرس سرور LiveKit دریافت شد.\n" +
+        "اتصال واقعی صوت و تصویر هنوز در مرحله بعد تکمیل می‌شود."
+      );
+
+    } catch (error) {
+      showStatus("studentStatus", error.message, true);
+    }
+  }
+
+  // خروج
+  function logout() {
+    localStorage.removeItem("school_token");
+    accessToken = "";
+    currentUser = null;
+    hideAllPanels();
+
+    document.getElementById("loginSection").classList.remove("hidden");
+    document.getElementById("setupSection").classList.remove("hidden");
+  }
+
+  // بررسی نشست ذخیره شده
+  async function checkSession() {
+    if (!accessToken) return;
+
+    try {
+      const result = await api("/auth/me");
+      showUser(result.user);
+    } catch (error) {
+      localStorage.removeItem("school_token");
+      accessToken = "";
+    }
+  }
+
+  checkSession();
 </script>
+
 </body>
 </html>
+
