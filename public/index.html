@@ -283,6 +283,41 @@
 
     <div id="teacherLiveStatus"></div>
 
+<div id="teacherRoomArea" style="
+  display:none;
+  margin-top:15px;
+  background:#17202b;
+  color:white;
+  padding:12px;
+  border-radius:14px;
+">
+
+  <h3 style="text-align:center">🎥 کلاس زنده</h3>
+
+  <div id="teacherVideoGrid" style="
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:10px;
+  ">
+
+    <div id="teacherLocalVideo" style="
+      background:#263445;
+      border-radius:12px;
+      min-height:180px;
+      overflow:hidden;
+      text-align:center;
+    ">
+      <div style="padding:10px">👨‍🏫 تصویر معلم</div>
+    </div>
+
+  </div>
+
+  <p id="teacherConnectionStatus" style="text-align:center">
+    وضعیت: آماده اتصال
+  </p>
+
+</div>
+
     <div id="studentsList"></div>
   </section>
 
