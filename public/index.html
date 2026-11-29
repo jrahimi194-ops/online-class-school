@@ -840,48 +840,154 @@ async function applyStudentMediaPermissions() {
   // دریافت توکن دانش آموز
   let studentRoom = null;
 
-  async function studentGetToken() {
-    try {
-      if (!joinedStudent) {
-        throw new Error("ابتدا ورود دانش‌آموز را ثبت کنید");
-      }
+let studentMicAllowed = false;
+let studentCameraAllowed = false;
 
-      if (studentRoom) {
-        await studentRoom.disconnect();
-        studentRoom = null;
-      }
+function updateStudentMediaButtons() {
+  const micBtn = document.getElementById("studentMicBtn");
+  const cameraBtn = document.getElementById("studentCameraBtn");
 
-      showStatus("studentStatus", "در حال اتصال به کلاس زنده...");
+  if (micBtn) {
+    micBtn.disabled = !studentMicAllowed;
+    micBtn.textContent = studentMicAllowed
+      ? "🎤 روشن / خاموش کردن میکروفون"
+      : "🎤 میکروفون (بدون اجازه معلم)";
+  }
 
-      const result = await api("/students/token", {
-        method: "POST",
-        body: JSON.stringify({
-          studentId: joinedStudent.id,
-          classCode: joinedStudent.classCode
-        })
-      });
+  if (cameraBtn) {
+    cameraBtn.disabled = !studentCameraAllowed;
+    cameraBtn.textContent = studentCameraAllowed
+      ? "📷 روشن / خاموش کردن دوربین"
+      : "📷 دوربین (بدون اجازه معلم)";
+  }
+}
 
-      const room = new LivekitClient.Room({
-        adaptiveStream: true,
-        dynacast: true
-      });
+async function applyStudentMediaPermissions() {
+  if (!studentRoom || !studentRoom.localParticipant) return;
 
-      studentRoom = room;
+  const permissions = studentRoom.localParticipant.permissions || {};
+  const sources = permissions.canPublishSources || [];
 
-      let videoGrid = document.getElementById("studentVideoGrid");
+  const micAllowed =
+    permissions.canPublish === true &&
+    sources.some(source =>
+      String(source).toLowerCase().includes("microphone")
+    );
 
-      if (!videoGrid) {
-        videoGrid = document.createElement("div");
-        videoGrid.id = "studentVideoGrid";
-        videoGrid.style.cssText =
-          "display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:15px;";
+  const cameraAllowed =
+    permissions.canPublish === true &&
+    sources.some(source =>
+      String(source).toLowerCase().includes("camera")
+    );
 
-        document.getElementById("studentLiveArea").appendChild(videoGrid);
-      }
+  // اگر معلم مجوز میکروفون را لغو کرد، میکروفون خاموش شود
+  if (studentMicAllowed && !micAllowed) {
+    await studentRoom.localParticipant.setMicrophoneEnabled(false);
+  }
 
-      videoGrid.innerHTML = "";
+  // اگر معلم مجوز دوربین را لغو کرد، دوربین خاموش شود
+  if (studentCameraAllowed && !cameraAllowed) {
+    await studentRoom.localParticipant.setCameraEnabled(false);
+  }
 
-      room.on(LivekitClient.RoomEvent.TrackSubscribed, (track, publication, participant) => {
+  studentMicAllowed = micAllowed;
+  studentCameraAllowed = cameraAllowed;
+
+  updateStudentMediaButtons();
+}
+
+async function toggleStudentMic() {
+  try {
+    if (!studentRoom || !studentMicAllowed) {
+      throw new Error("معلم هنوز اجازه میکروفون نداده است");
+    }
+
+    const isEnabled =
+      studentRoom.localParticipant.isMicrophoneEnabled;
+
+    await studentRoom.localParticipant.setMicrophoneEnabled(!isEnabled);
+
+    showStatus(
+      "studentStatus",
+      !isEnabled
+        ? "🎤 میکروفون روشن شد"
+        : "🔇 میکروفون خاموش شد"
+    );
+  } catch (error) {
+    showStatus("studentStatus", error.message, true);
+  }
+}
+
+async function toggleStudentCamera() {
+  try {
+    if (!studentRoom || !studentCameraAllowed) {
+      throw new Error("معلم هنوز اجازه دوربین نداده است");
+    }
+
+    const isEnabled =
+      studentRoom.localParticipant.isCameraEnabled;
+
+    await studentRoom.localParticipant.setCameraEnabled(!isEnabled);
+
+    showStatus(
+      "studentStatus",
+      !isEnabled
+        ? "📷 دوربین روشن شد"
+        : "📷 دوربین خاموش شد"
+    );
+  } catch (error) {
+    showStatus("studentStatus", error.message, true);
+  }
+}
+
+async function studentGetToken() {
+  try {
+    if (!joinedStudent) {
+      throw new Error("ابتدا ورود دانش‌آموز را ثبت کنید");
+    }
+
+    if (studentRoom) {
+      await studentRoom.disconnect();
+      studentRoom = null;
+    }
+
+    studentMicAllowed = false;
+    studentCameraAllowed = false;
+    updateStudentMediaButtons();
+
+    showStatus("studentStatus", "در حال اتصال به کلاس زنده...");
+
+    const result = await api("/students/token", {
+      method: "POST",
+      body: JSON.stringify({
+        studentId: joinedStudent.id,
+        classCode: joinedStudent.classCode
+      })
+    });
+
+    const room = new LivekitClient.Room({
+      adaptiveStream: true,
+      dynacast: true
+    });
+
+    studentRoom = room;
+
+    let videoGrid = document.getElementById("studentVideoGrid");
+
+    if (!videoGrid) {
+      videoGrid = document.createElement("div");
+      videoGrid.id = "studentVideoGrid";
+      videoGrid.style.cssText =
+        "display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:15px;";
+
+      document.getElementById("studentLiveArea").appendChild(videoGrid);
+    }
+
+    videoGrid.innerHTML = "";
+
+    room.on(
+      LivekitClient.RoomEvent.TrackSubscribed,
+      (track, publication, participant) => {
         const tile = getParticipantTile(
           videoGrid,
           participant.identity,
@@ -892,16 +998,20 @@ async function applyStudentMediaPermissions() {
         const element = track.attach();
 
         if (track.kind === "video") {
-          element.style.cssText = "width:100%;height:180px;object-fit:cover;";
+          element.style.cssText =
+            "width:100%;height:180px;object-fit:cover;";
         } else {
           element.autoplay = true;
           element.style.cssText = "width:100%;";
         }
 
         tile.appendChild(element);
-      });
+      }
+    );
 
-      room.on(LivekitClient.RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
+    room.on(
+      LivekitClient.RoomEvent.TrackUnsubscribed,
+      (track, publication, participant) => {
         track.detach().forEach(element => element.remove());
 
         const tileId = "student_" +
@@ -912,28 +1022,53 @@ async function applyStudentMediaPermissions() {
         if (tile && tile.querySelectorAll("video,audio").length === 0) {
           tile.remove();
         }
-      });
+      }
+    );
 
-      room.on(LivekitClient.RoomEvent.ParticipantDisconnected, (participant) => {
+    room.on(
+      LivekitClient.RoomEvent.ParticipantDisconnected,
+      (participant) => {
         const tileId = "student_" +
           String(participant.identity).replace(/[^a-zA-Z0-9_-]/g, "_");
 
         const tile = document.getElementById(tileId);
         if (tile) tile.remove();
-      });
+      }
+    );
 
-      room.on(LivekitClient.RoomEvent.Disconnected, () => {
-        showStatus("studentStatus", "اتصال کلاس قطع شد", true);
-        document.getElementById("studentLiveArea").innerHTML = "";
-      });
+    room.on(LivekitClient.RoomEvent.Disconnected, () => {
+      studentMicAllowed = false;
+      studentCameraAllowed = false;
+      updateStudentMediaButtons();
 
-      await room.connect(result.serverUrl, result.token);
+      showStatus("studentStatus", "اتصال کلاس قطع شد", true);
+      document.getElementById("studentLiveArea").innerHTML = "";
+    });
 
-      room.on(LivekitClient.RoomEvent.AudioPlaybackStatusChanged, () => {
+    // اطلاع از تغییر مجوزها توسط معلم
+    room.on(
+      LivekitClient.RoomEvent.ParticipantPermissionsChanged,
+      async (prevPermissions, participant) => {
+        if (participant && participant.identity === room.localParticipant.identity) {
+          await applyStudentMediaPermissions();
+        }
+      }
+    );
+
+    await room.connect(result.serverUrl, result.token);
+
+    // میکروفون و دوربین در شروع همیشه خاموش
+    await room.localParticipant.setMicrophoneEnabled(false);
+    await room.localParticipant.setCameraEnabled(false);
+
+    room.on(
+      LivekitClient.RoomEvent.AudioPlaybackStatusChanged,
+      () => {
         if (!room.canPlaybackAudio) {
           const btn = document.createElement("button");
           btn.className = "secondary";
           btn.textContent = "برای شنیدن صدای معلم لمس کنید";
+
           btn.onclick = async () => {
             try {
               await room.startAudio();
@@ -942,22 +1077,31 @@ async function applyStudentMediaPermissions() {
               showStatus("studentStatus", e.message, true);
             }
           };
+
           document.getElementById("studentLiveArea").prepend(btn);
         }
-      });
+      }
+    );
 
-      await applyStudentMediaPermissions();
+    await applyStudentMediaPermissions();
 
-      showStatus(
-        "studentStatus",
-        "🟢 با موفقیت وارد کلاس زنده شدی. میکروفون و دوربین فعلاً خاموش هستند."
-      );
+    showStatus(
+      "studentStatus",
+      "🟢 با موفقیت وارد کلاس زنده شدی. میکروفون و دوربین فعلاً خاموش هستند."
+    );
 
-    } catch (error) {
-      showStatus("studentStatus", error.message || "اتصال دانش‌آموز انجام نشد", true);
-    }
+  } catch (error) {
+    studentMicAllowed = false;
+    studentCameraAllowed = false;
+    updateStudentMediaButtons();
+
+    showStatus(
+      "studentStatus",
+      error.message || "اتصال دانش‌آموز انجام نشد",
+      true
+    );
   }
-
+}
   // خروج
   async function logout() {
     try {
